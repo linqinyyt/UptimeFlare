@@ -48,6 +48,13 @@ jobs:
           cd worker
           npm install
 
+      - name: Inject notification secrets
+        if: env.RESEND_API_KEY != ''
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          python3 -c 'import os; p="uptime.config.ts"; s=open(p).read().replace("__RESEND_API_KEY__", os.environ["RESEND_API_KEY"]); open(p,"w").write(s)'
+
       - name: Build worker
         run: |
           cd worker
