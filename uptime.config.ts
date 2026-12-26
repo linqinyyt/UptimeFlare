@@ -12,6 +12,8 @@ const pageConfig: PageConfig = {
 
 const workerConfig: WorkerConfig = {
   // Define all your monitors here
+  // 注意：同 Cloudflare 账号下的 *.workers.dev 不能由同账号 Worker 直接 fetch（会返回 404），
+  // Pages、外部网站、国内服务器 / Azure 节点的 HTTP 或 TCP_PING 均可正常监控。
   monitors: [
     {
       id: 'cloudflare_imgbed',
@@ -19,24 +21,6 @@ const workerConfig: WorkerConfig = {
       method: 'GET',
       target: 'https://cloudflare-imgbed-e3h.pages.dev',
       tooltip: 'Cloudflare Pages 图床服务',
-      expectedCodes: [200],
-      timeout: 10000,
-    },
-    {
-      id: 'pastebin_worker',
-      name: '剪贴板 (Pastebin Worker)',
-      method: 'GET',
-      target: 'https://pb.lin20061011.workers.dev',
-      tooltip: 'Cloudflare Workers 在线剪贴板与文件传输',
-      expectedCodes: [200],
-      timeout: 10000,
-    },
-    {
-      id: 'subs_tracker',
-      name: '订阅提醒 (SubsTracker)',
-      method: 'GET',
-      target: 'https://subscription-manager.lin20061011.workers.dev',
-      tooltip: '订阅到期提醒系统',
       expectedCodes: [200],
       timeout: 10000,
     },
@@ -51,17 +35,22 @@ const workerConfig: WorkerConfig = {
     // },
   ],
   notification: {
-    // 如需宕机通知，取消下方注释并填入 Telegram / Bark / Webhook 配置
-    // 文档: https://github.com/lyc8503/UptimeFlare/wiki/Setup-notification
-    // webhook: {
-    //   url: 'https://api.telegram.org/bot123456:ABCDEF/sendMessage',
-    //   payloadType: 'x-www-form-urlencoded',
-    //   payload: {
-    //     chat_id: 12345678,
-    //     text: '$MSG',
-    //   },
-    //   timeout: 10000,
-    // },
+    webhook: {
+      url: 'https://api.resend.com/emails',
+      method: 'POST',
+      headers: {
+        // 真实 Key 存在 GitHub Secrets (RESEND_API_KEY)，构建时自动注入，不暴露在公开仓库中
+        Authorization: 'Bearer __RESEND_API_KEY__',
+      },
+      payloadType: 'json',
+      payload: {
+        from: 'UptimeFlare <onboarding@resend.dev>',
+        to: 'z1304572@gmail.com',
+        subject: 'UptimeFlare 服务状态通知',
+        text: '$MSG',
+      },
+      timeout: 10000,
+    },
     timeZone: 'Asia/Shanghai',
     gracePeriod: 5,
   },
